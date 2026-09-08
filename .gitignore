@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+config.local.yaml
+portfolio.yaml
+.playwright-cli/
+# Forks AppleDouble : macOS les sème sur les volumes non-HFS (exFAT, NTFS,
+# SSD externes). Binaires, jamais utiles, et ils polluent chaque `git status`.
+# Le code les écarte aussi à la lecture (config.data_files) : sans ça, un
+# `._agent.md` fait lever list_agents et la plateforme perd tous ses agents.
+._*
+.DS_Store
+# État transitoire du harnais Claude Code (worktrees d'agents…)
+.claude/
+# Le vault est ta donnée locale — créé par `python -m orchestrator init`
+vault/
+# Livrables produits par les missions (mode workspace)
+output/
+# Logs des missions en arrière-plan
+runs/
+# Réglages d'équipe locaux (pilotés par le dashboard)
+team.yaml

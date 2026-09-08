@@ -1,0 +1,44 @@
+name: quick-task
+description: Tâche courte et ciblée — dev en workspace, revue QA, terminé
+
+loops:
+  - review: qa
+    fix: fixes
+    max_rounds: 2
+
+stages:
+  - id: implementation
+    title: Implémentation (workspace)
+    agent: dev/developer
+    workspace: true
+    task: |
+      Tâche ponctuelle, sans spec formelle. Fais au plus simple et au plus
+      propre, directement dans le workspace.
+
+      Tâche : {mission}
+    expected_output: >
+      Les fichiers créés/modifiés dans le workspace et un compte-rendu :
+      ce qui a été fait, comment le lancer/vérifier.
+
+  - id: qa
+    title: Revue QA (workspace)
+    agent: dev/qa
+    context: [implementation]
+    workspace: true
+    task: |
+      Passe en revue le travail rendu dans le workspace.
+
+      Tâche demandée : {mission}
+    expected_output: >
+      Revue critique factuelle, résultats d'exécution si possible, verdict
+      GO / NO-GO (réserves ou tests en échec = NO-GO).
+
+  - id: fixes
+    title: Corrections après revue
+    agent: dev/developer
+    context: [implementation, qa]
+    workspace: true
+    task: |
+      Corrige les problèmes de la revue QA dans les fichiers du workspace.
+      Vérifie le livrable avec ses tests, puis résume les corrections et les résultats.
+    expected_output: Fichiers corrigés et compte-rendu des vérifications réellement exécutées.

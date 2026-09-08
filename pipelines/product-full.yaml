@@ -1,0 +1,133 @@
+name: product-full
+description: Produire un produit de A à Z — spec, architecture, dev réel en workspace, QA, docs, marketing
+
+# `context` liste les étapes amont dont la sortie est injectée.
+# `workspace: true` lance le CLI d'abonnement DANS output/<projet>/ : l'agent
+# y crée réellement les fichiers (nécessite un provider type cli).
+# `loops` : tant que la revue `qa` rend NO-GO (ou pas de GO), on rejoue
+# `fixes` puis `qa`, au plus max_rounds fois. L'étape fix n'appartient
+# qu'à sa boucle : si le premier verdict est GO, elle ne tourne pas.
+# `group` : les étapes consécutives d'un même groupe tournent en parallèle.
+
+loops:
+  - review: qa
+    fix: fixes
+    pass_if: "GO"
+    fail_if: "NO-GO"
+    max_rounds: 2
+
+stages:
+  - id: spec
+    title: Spécification produit
+    agent: product/product-manager
+    task: |
+      Nouvelle mission client. Rédige la spécification produit complète.
+
+      Mission : {mission}
+    expected_output: >
+      Un PRD markdown : problème & utilisateurs, proposition de valeur,
+      périmètre MVP priorisé (MoSCoW), user stories avec critères
+      d'acceptation, risques & hypothèses.
+
+  - id: architecture
+    title: Architecture technique
+    agent: dev/architect
+    context: [spec]
+    task: |
+      Le Produit a livré sa spec (fournie en contexte). Conçois le plan
+      technique complet du MVP.
+
+      Mission : {mission}
+    expected_output: >
+      Un document d'architecture : stack justifiée, composants et flux
+      (diagramme mermaid), structure de fichiers cible, modèle de données,
+      découpage en tâches de dev ordonnées, décisions tranchées.
+
+  - id: implementation
+    title: Implémentation (workspace)
+    agent: dev/developer
+    context: [spec, architecture]
+    workspace: true
+    squad:                    # escouade : N devs en parallèle (curseur dev_squad)
+      size_key: dev_squad
+      split_agent: dev/architect
+    task: |
+      Implémente le MVP en suivant strictement le plan d'architecture fourni
+      en contexte. Le projet doit démarrer en localhost avec une commande.
+
+      Mission : {mission}
+    expected_output: >
+      Le code complet créé dans le workspace, et un compte-rendu markdown :
+      fichiers créés, choix faits sur les zones grises, commande de lancement,
+      ce qui a été vérifié.
+
+  - id: qa
+    title: Revue QA (workspace)
+    agent: dev/qa
+    context: [spec, architecture, implementation]
+    workspace: true
+    panel:                    # panel : N avis parallèles, verdict majoritaire
+      size_key: qa_panel     # (curseur qa_panel du dashboard)
+      lenses:
+        - exactitude — le produit fait-il exactement ce que la spec demande ?
+        - robustesse et sécurité — cas limites, erreurs, entrées hostiles
+        - expérience utilisateur — parcours réel, lancement, ergonomie
+        - qualité du code — lisibilité, structure, dette technique
+    task: |
+      Inspecte le code du workspace et confronte-le à la spec et au plan
+      d'architecture. Vérifie sans effets de bord (lecture, analyse — les
+      autres membres du panel travaillent sur le même dossier).
+
+      Mission : {mission}
+    expected_output: >
+      Une revue QA : bugs et écarts constatés (fichier/ligne), résultats des
+      exécutions, plan de test, verdict GO / NO-GO (réserves ou tests en échec = NO-GO).
+
+  - id: fixes
+    title: Corrections post-QA (workspace)
+    agent: dev/developer
+    context: [qa]
+    workspace: true
+    task: |
+      La revue QA est en contexte. Corrige directement dans le workspace tous
+      les bloqueurs et réserves, puis revérifie le lancement.
+    expected_output: >
+      Un compte-rendu des corrections : chaque point QA traité (ou justifié
+      comme non traité), fichiers modifiés, état final vérifié.
+
+  - id: docs
+    title: Documentation
+    agent: ops/tech-writer
+    group: post-dev
+    context: [spec, implementation, fixes]
+    task: |
+      Rédige le README et le guide de démarrage rapide du produit livré.
+
+      Mission : {mission}
+    expected_output: >
+      Un README complet (présentation, installation, utilisation, exemples)
+      et un guide de démarrage rapide.
+
+  - id: marketing
+    title: Go-to-market
+    agent: marketing/strategist
+    group: post-dev
+    context: [spec]
+    task: |
+      Le produit est prêt. Conçois le go-to-market.
+
+      Mission : {mission}
+    expected_output: >
+      Positionnement, personas, messages clés hiérarchisés, plan de lancement
+      réaliste avec premier objectif mesurable.
+
+  - id: copy
+    title: Copywriting de lancement
+    agent: marketing/copywriter
+    context: [spec, marketing]
+    task: |
+      Rédige la landing page et les posts de lancement, alignés sur la
+      stratégie fournie en contexte.
+    expected_output: >
+      Le texte complet de la landing page (hero, bénéfices, FAQ) et les posts
+      de lancement adaptés par canal.

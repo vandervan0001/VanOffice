@@ -1,0 +1,101 @@
+# VanOffice — paramètres partagés. Les choix de l’interface sont enregistrés
+# dans config.local.yaml (ignoré par Git). Les fournisseurs utilisent votre compte.
+# Les providers API sont réservés aux pipelines texte, comme research.
+default_provider: codex
+providers:
+  claude-code:
+    type: cli
+    command:
+    - claude
+    - -p
+    - --tools
+    - ''
+    - --append-system-prompt
+    - '{system}'
+    - '{prompt}'
+    workspace_command:
+    - claude
+    - -p
+    - --append-system-prompt
+    - '{system}'
+    - --permission-mode
+    - acceptEdits
+    - --allowedTools
+    - Bash,Edit,Write,Read,Glob,Grep
+    - '{prompt}'
+    timeout: 3600
+  codex:
+    type: cli
+    command:
+    - codex
+    - exec
+    - --sandbox
+    - read-only
+    - --skip-git-repo-check
+    - --ephemeral
+    - '-'
+    - '{system}
+
+
+      {prompt}'
+    workspace_command:
+    - codex
+    - exec
+    - --sandbox
+    - workspace-write
+    - --skip-git-repo-check
+    - --ephemeral
+    - '-'
+    - '{system}
+
+
+      {prompt}'
+    model_args:
+    - -m
+    - '{model}'
+    timeout: 3600
+  claude-code-propose:
+    type: cli
+    workspace_command:
+    - claude
+    - -p
+    - --append-system-prompt
+    - '{system}'
+    - --permission-mode
+    - acceptEdits
+    - --allowedTools
+    - Edit,Write,Read,Glob,Grep
+    - '{prompt}'
+    env_allowlist:
+    - PATH
+    - HOME
+    - USER
+    - LOGNAME
+    - SHELL
+    - LANG
+    - LC_ALL
+    - LC_CTYPE
+    - TERM
+    - TMPDIR
+    - TZ
+    - COLUMNS
+    - LINES
+    sandbox:
+      enabled: true
+  ollama:
+    type: api
+    model: openai/qwen3:14b
+    base_url: http://localhost:11434/v1
+    api_key: ollama
+paths:
+  vault: vault
+  agents: agents
+  pipelines: pipelines
+  skills: skills
+default_pipeline: quick-task
+stage_retries: 1
+tiers: {}
+default_tier: ''
+operator:
+  provider: claude-code-propose
+  pipeline: repo-edit

@@ -1,0 +1,27 @@
+name: research
+description: Question ouverte — recherche, synthèse et recommandation
+
+stages:
+  - id: analysis
+    title: Analyse
+    agent: ops/researcher
+    task: |
+      Question du client : {mission}
+
+      Rends ta synthèse complète avec recommandation.
+    expected_output: >
+      Synthèse exécutive, détails, comparatif en tableau si plusieurs options,
+      recommandation avec conditions de validité, questions à trancher ensuite.
+
+  - id: challenge
+    title: Contre-analyse QA
+    agent: dev/qa
+    context: [analysis]
+    task: |
+      Challenge l'analyse fournie en contexte : angles morts, hypothèses
+      fragiles, biais. Verdict final sur la solidité de la recommandation.
+
+      Question initiale : {mission}
+    expected_output: >
+      Liste des faiblesses factuelles de l'analyse et verdict motivé sur la
+      recommandation (solide / à conditionner / à refaire).

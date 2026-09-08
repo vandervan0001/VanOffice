@@ -1,0 +1,66 @@
+name: repo-edit
+description: >
+  Opérateur Phase B — mission sur UN vrai repo (worktree jetable), propose-only.
+  Trois étapes, AUCUNE étape Bash : l'agent d'étape est verrouillé sur le
+  provider `claude-code-propose` (sans Bash, sandboxé) quel que soit le
+  casting normal. Rien n'est lancé, committé, poussé ou déployé par l'agent —
+  c'est un humain qui relit le diff, teste, committe par chemin explicite,
+  pousse. Voir docs/operator.md §11.
+
+stages:
+  - id: analyse
+    title: Analyse du repo (workspace)
+    agent: dev/architect
+    workspace: true
+    task: |
+      Tu opères sur un VRAI dépôt (worktree jetable), en lecture seule pour
+      cette étape : n'écris et ne modifie AUCUN fichier ici.
+
+      Explore le worktree (structure, fichiers pertinents) et rends un plan
+      d'édition ciblé pour la mission ci-dessous : quels fichiers toucher,
+      quels changements précis, dans quel ordre. Pas d'écriture à ce stade.
+
+      Mission : {mission}
+    expected_output: >
+      Un plan d'édition ciblé : fichiers à modifier (chemins exacts), nature
+      du changement pour chacun, ordre d'exécution, points d'attention
+      (fichiers sensibles, zones à ne pas toucher).
+
+  - id: edition
+    title: Édition (workspace)
+    agent: dev/developer
+    context: [analyse]
+    workspace: true
+    task: |
+      Tu opères sur un VRAI dépôt (worktree jetable). Tu n'as NI shell NI git
+      NI réseau. Tu ne lances aucune commande/test/build/deploy. Tu modifies
+      des fichiers EXISTANTS. Un humain relira le diff, testera, committera
+      par chemin explicite, poussera.
+
+      Suis le plan d'édition fourni en contexte. Applique les changements
+      directement dans le worktree, au plus simple et au plus propre.
+
+      Mission : {mission}
+    expected_output: >
+      Les fichiers modifiés dans le worktree et un compte-rendu : chaque
+      changement du plan traité (ou justifié comme non traité), fichiers
+      touchés, ce qui reste à vérifier par l'humain.
+
+  - id: revue
+    title: Auto-revue (workspace)
+    agent: dev/qa
+    context: [edition]
+    workspace: true
+    task: |
+      Tu opères sur un VRAI dépôt (worktree jetable). Tu n'as NI shell NI git
+      NI réseau. Tu ne lances aucune commande/test/build/deploy.
+
+      Relis les modifications appliquées (contexte ci-dessus) à la lumière du
+      plan d'édition et de la mission. Ceci est une AUTO-revue : elle informe
+      l'humain, ce n'est PAS un gate — le verdict final reste humain.
+
+      Mission : {mission}
+    expected_output: >
+      Un rapport d'auto-revue : écarts constatés entre le plan et les
+      modifications réelles, risques ou fichiers à examiner en priorité,
+      ce que l'humain doit vérifier avant de committer/pousser.
