@@ -533,12 +533,11 @@ window.VIEWS = (function () {
         <div class="card card-pad">
           ${events.length ? html`<div class="feed">${rows}</div>`
             : empty("Aucune activité pour l'instant.",
-                    "Lance une mission depuis le chat : le flux se remplit.")}
+                    "Lance une mission depuis « Nouvelle mission » pour suivre son avancement ici.")}
         </div>
         <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="callout">Le flux vit dans <code>runs/</code>, qui n'est
-          pas versionné, et n'est lu que sur ses derniers 256 Ko : il montre le
-          présent, pas l'histoire. Le vault, lui, garde tout.</div>
+          <div class="callout">Cette vue montre l’activité récente. Retrouve les rapports
+          et les fichiers de chaque mission dans Projets.</div>
         </div>
       </div>`;
   }
@@ -565,8 +564,7 @@ window.VIEWS = (function () {
     return html`
       ${head("Journaux par département",
              html`Les <em>logbooks</em>.`,
-             "Un journal horodaté par département — la mémoire d'entreprise, " +
-             "en markdown versionnable dans le vault.")}
+             "Les étapes réalisées par chaque département, avec leur date et leur résultat.")}
       <div class="deptpick" id="deptpick">${picker}</div>
       <div class="card card-pad" style="margin-top:18px">
         ${(data.entries || []).length ? html`<div class="log">
@@ -615,17 +613,16 @@ window.VIEWS = (function () {
     return html`
       ${head("Dépôts locaux · consultation",
              html`Le <em>portfolio</em>.`,
-             "Les repos externes suivis par prysmial-hq : branche, propreté, " +
-             "avance/retard sur l'upstream, mode de déploiement. Rien n'est " +
-             "écrit ici — aucune commande git d'écriture, aucun mkdir.")}
+             "Consulte l’état de tes dépôts locaux : branche, modifications en cours, " +
+             "synchronisation et déploiement.")}
       <div class="card">
         <div style="padding:6px 22px 12px">
           ${list.length ? html`<table class="tbl">
             <thead><tr><th>Repo</th><th>Branche</th><th>Sync</th>
             <th>Déploiement</th><th>Dernier commit</th></tr></thead>
             <tbody>${rows}</tbody></table>`
-            : empty("Aucun portfolio configuré — ajoute un portfolio.yaml",
-                    "Registry lu depuis la racine de la config — voir portfolio.py.")}
+            : empty("Aucun portfolio configuré.",
+                    "Consulte la rubrique « Portfolio » du README pour ajouter tes dépôts.")}
         </div>
       </div>`;
   }

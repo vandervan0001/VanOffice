@@ -1,0 +1,7 @@
+# Copier vers portfolio.yaml puis remplacer ce chemin par celui de votre dépôt.
+repos:
+  - name: Mon projet
+    path: /chemin/absolu/mon-projet
+    role: Application locale
+    # Décommenter uniquement si un push déclenche un déploiement automatique :
+    # deploy_decoupled: false

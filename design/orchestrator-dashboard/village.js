@@ -463,9 +463,7 @@
       <div class="vhead"><div>
         <h1 class="serif">Le <em>village</em>.</h1>
         <p class="lead">Chaque département a son bâtiment ; chaque mission fait
-        lever un chantier où ses agents convergent. Assets pixel-art repris
-        d'<a href="https://github.com/FulAppiOS/Agent-Quest" target="_blank"
-        rel="noopener">Agent-Quest</a> (Tiny Swords, CC0).</p>
+        lever un chantier où les agents viennent travailler.</p>
       </div></div>
       <hr class="seam" />
       <div class="vstage">

@@ -84,6 +84,12 @@ Le verdict QA est celui d’agents : relisez et testez le résultat avant de l�
 
 Le **Portfolio**, facultatif, consulte des dépôts locaux déclarés par l’utilisateur. Le mode avancé d’édition d’un dépôt existant utilise un worktree et reste accessible en CLI : [mode opérateur](docs/operator.md). Il exige macOS et Claude Code ; il n’est pas lancé par les parcours web ordinaires.
 
+## Portfolio
+
+Pour consulter l’état de vos dépôts existants, copiez `portfolio.example.yaml` vers `portfolio.yaml`, puis remplacez le chemin d’exemple par le chemin absolu de votre dépôt. Ajoutez une entrée sous `repos` pour chaque dépôt à suivre. Le fichier reste local et n’est pas publié par Git.
+
+La vue **Portfolio** affiche la branche, les modifications en cours et la synchronisation avec le dernier état distant connu de Git. Elle ne lance pas de récupération distante. Le mode de déploiement reste « inconnu » sauf si vous indiquez explicitement `deploy_decoupled: false` pour un dépôt où un push déclenche un déploiement.
+
 ## Développer et vérifier
 
 Installez Node.js 22 pour les tests du frontend, puis :
