@@ -56,3 +56,9 @@ def test_views_render():
     plus normal qui soit. Les tests serveur ne regardent que le JSON : ils ne
     peuvent structurellement pas voir une vue morte."""
     _run(DESIGN / "views.test.js")
+
+
+@needs_node
+def test_router_retry_and_navigation():
+    """Le routeur conserve le brouillon et ignore un rendu quitté."""
+    _run(DESIGN / "app.test.js")

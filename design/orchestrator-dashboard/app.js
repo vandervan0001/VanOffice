@@ -12,8 +12,8 @@
       naïf sur une SPA qui rend par innerHTML efface la saisie en cours toutes
       les 2 s, fait sauter le focus, remet le scroll en haut, et un
       POST /api/chat en vol (un appel LLM, des dizaines de secondes) résout
-      dans un DOM détruit — la réponse est perdue. Seuls le Bureau et
-      l'Activité pollent, et seulement quand ils sont affichés.
+      dans un DOM détruit — la réponse est perdue. Les vues qui montrent un
+      état évolutif pollent seulement quand elles sont affichées.
 */
 (function () {
   "use strict";
@@ -80,8 +80,8 @@
       // une vue ne doit JAMAIS blanchir la page
       node = html`<div class="callout" style="border-left-color:var(--neg)">
         <b>Cette vue n'a pas pu s'afficher.</b> ${String(err && err.message || err)}
-        <div class="mono-note" style="margin-top:8px">Le serveur tourne-t-il
-        toujours ? La page se rafraîchit toute seule au prochain passage.</div>
+        <div class="mono-note" style="margin-top:8px">Vérifie que VanOffice est toujours lancé, puis réessaie.</div>
+        <button type="button" class="btn btn-ghost btn-sm" data-retry>Réessayer</button>
       </div>`;
     }
     if (mine !== ticket) return;  // on a changé de vue pendant le fetch
@@ -138,6 +138,17 @@
   /* -- interactions par vue --------------------------------------------- */
 
   function wire(route) {
+    const retry = views.querySelector("[data-retry]");
+    if (retry) {
+      let busy = false;
+      retry.addEventListener("click", async () => {
+        if (busy || current !== route) return;
+        busy = true;
+        retry.disabled = true;
+        await draw(route);
+      });
+      return;
+    }
     views.querySelectorAll("[data-link][href]").forEach((el) => {
       el.style.cursor = "pointer";
       el.addEventListener("click", (ev) => {

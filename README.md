@@ -80,6 +80,8 @@ VanOffice est une application personnelle sur **localhost**, sans comptes web ni
 
 Les agents peuvent lancer des commandes dans leurs espaces de travail avec les permissions de votre CLI. Des dossiers séparés ne constituent pas à eux seuls une isolation de sécurité. Les prompts et les éléments de contexte sont transmis au fournisseur choisi. La télémétrie CrewAI est désactivée, mais cela ne désactive pas celle des fournisseurs.
 
+Les alertes connues sur les dépendances et leur portée sont décrites dans [SECURITY.md](SECURITY.md).
+
 Le verdict QA est celui d’agents : relisez et testez le résultat avant de l’utiliser en production. VanOffice ne publie pas automatiquement les projets créés.
 
 Le **Portfolio**, facultatif, consulte des dépôts locaux déclarés par l’utilisateur. Le mode avancé d’édition d’un dépôt existant utilise un worktree et reste accessible en CLI : [mode opérateur](docs/operator.md). Il exige macOS et Claude Code ; il n’est pas lancé par les parcours web ordinaires.

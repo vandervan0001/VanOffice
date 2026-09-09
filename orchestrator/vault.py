@@ -1,4 +1,5 @@
 from __future__ import annotations
+import fcntl
 import os
 
 import re
@@ -153,15 +154,24 @@ class Vault:
 
     def log(self, department: str, agent_name: str, project_dir: Path, message: str) -> None:
         path = self.logbooks / f"{slugify(department)}.md"
-        if not path.exists():
-            path.write_text(f"# Logbook — {department}\n", encoding="utf-8")
         entry = (
             f"\n## {_now()} — {agent_name}\n\n"
             f"- Projet : [[{project_dir.name}/project|{project_dir.name}]]\n"
             f"- {message}\n"
         )
         with path.open("a", encoding="utf-8") as fh:
-            fh.write(entry)
+            # Plusieurs missions partagent ce journal. L'ouverture en ajout
+            # ne tronque jamais ; l'en-tête et l'entrée partagent le verrou.
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                if os.fstat(fh.fileno()).st_size == 0:
+                    fh.write(f"# Logbook — {department}\n")
+                fh.write(entry)
+                # Les autres processus doivent voir l'en-tête avant de
+                # tester la taille du fichier sous leur propre verrou.
+                fh.flush()
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
     # -- dashboard ---------------------------------------------------------------
 

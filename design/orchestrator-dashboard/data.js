@@ -11,8 +11,8 @@
      department         dept
      {active, recent}   tableau plat d'activité
 
-   Il ne lève jamais : une API muette (serveur qui redémarre) rend un état
-   vide + un warning, jamais un écran blanc.
+   Les erreurs HTTP sont rejetées par get() ; le routeur les rend dans un
+   état d’erreur réessayable plutôt que de laisser un écran blanc.
 */
 window.ORC = (function () {
   "use strict";
