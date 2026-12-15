@@ -34,7 +34,9 @@ def main():
             return False
         except ValueError as exc:
             raise RuntimeError(f"Port {port} occupé par un autre service.") from exc
-        if data.get("app") != "VanOffice" or data.get("workspace") != identity:
+        if not isinstance(data, dict) or data.get("app") != "VanOffice":
+            raise RuntimeError(f"Port {port} occupé par un autre service. Choisis VANOFFICE_PORT.")
+        if data.get("workspace") != identity:
             raise RuntimeError(f"Port {port} occupé par une autre copie. Choisis VANOFFICE_PORT.")
         return True
 
